@@ -1,0 +1,86 @@
+name: alohris-dev
+
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+
+  web:
+    extends:
+      file: compose.prod.yaml
+      service: web
+    build:
+      target: development
+    restart: "no"
+    environment:
+      AUTH_COOKIE_SECURE: "false"
+    ports: !override
+      - "${DEV_BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-3100}:3000"
+    develop:
+      watch:
+        - action: rebuild
+          path: ./alohris-web
+        - action: rebuild
+          path: ./packages
+
+  automation:
+    extends:
+      file: compose.prod.yaml
+      service: automation
+    restart: "no"
+    develop:
+      watch:
+        - action: rebuild
+          path: ./alohris-automation
+        - action: rebuild
+          path: ./packages
+
+  mobile:
+    profiles: [mobile]
+    build:
+      context: .
+      dockerfile: alohris-mobile/Dockerfile
+      target: metro
+    init: true
+    environment:
+      EXPO_PUBLIC_API_URL: ${EXPO_PUBLIC_API_URL:-http://10.0.2.2:3100}
+      EXPO_PUBLIC_ALLOW_CLEARTEXT_HTTP: "${EXPO_PUBLIC_ALLOW_CLEARTEXT_HTTP:-false}"
+      REACT_NATIVE_PACKAGER_HOSTNAME: ${METRO_HOST:-10.0.2.2}
+    ports:
+      - "${DEV_BIND_ADDRESS:-127.0.0.1}:${METRO_PORT:-8081}:8081"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8081/status').then(r=>r.text()).then(s=>process.exit(s.includes('packager-status:running')?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    develop:
+      watch:
+        - action: sync
+          path: ./alohris-mobile
+          target: /workspace/alohris-mobile
+          ignore: [node_modules/, .expo/, android/, .env*, package*.json]
+        - action: rebuild
+          path: ./alohris-mobile/package-lock.json
+        - action: rebuild
+          path: ./packages/shared-types
+
+  android:
+    profiles: [android]
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: alohris-mobile/Dockerfile
+      target: android
+    init: true
+    environment:
+      EXPO_PUBLIC_API_URL: ${EXPO_PUBLIC_API_URL:-http://10.0.2.2:3100}
+      EXPO_PUBLIC_ALLOW_CLEARTEXT_HTTP: "${EXPO_PUBLIC_ALLOW_CLEARTEXT_HTTP:-false}"
+    volumes:
+      - android_sdk:/opt/android
+      - gradle_cache:/root/.gradle
+      - ./artifacts/android:/artifacts
+
+volumes:
+  android_sdk:
+  gradle_cache:

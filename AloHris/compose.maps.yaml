@@ -1,0 +1,38 @@
+# Optional local tile service. Append to a web stack only when a map import is wanted.
+services:
+  web:
+    environment:
+      MAP_TILE_UPSTREAM_URL: http://tiles/tile
+    networks: [default, maps]
+  tiles:
+    image: overv/openstreetmap-tile-server@sha256:b6a79da39b6d0758368f7c62d22e49dd3ec59e78b194a5ef9dee2723b1f3fa79
+    entrypoint: ["/bin/bash", "/opt/alohris/start-tiles.sh"]
+    environment:
+      DOWNLOAD_PBF: ${MAP_PBF_URL:-https://download.geofabrik.de/asia/bangladesh-latest.osm.pbf}
+      THREADS: "2"
+      OSM2PGSQL_EXTRA_ARGS: "-C 2048"
+      UPDATES: disabled
+      ALLOW_CORS: disabled
+    volumes:
+      - ./infra/docker/start-tiles.sh:/opt/alohris/start-tiles.sh:ro
+      - map_database:/data/database
+      - map_tiles:/data/tiles
+      - map_style:/data/style
+    networks: [maps]
+    cpus: 2
+    mem_limit: 6g
+    shm_size: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS --max-time 5 http://127.0.0.1/ > /dev/null"]
+      start_period: 30m
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+networks:
+  maps:
+
+volumes:
+  map_database:
+  map_tiles:
+  map_style:

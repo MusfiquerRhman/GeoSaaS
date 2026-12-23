@@ -1,0 +1,16 @@
+{
+  "name": "alohris-docker-probe",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node --check probe.mjs",
+    "start": "node probe.mjs",
+    "healthcheck": "node probe.mjs check"
+  },
+  "dependencies": {
+    "bullmq": "^6.3.10",
+    "ioredis": "^6.0.0",
+    "pg": "^8.23.0"
+  }
+}

@@ -1,0 +1,29 @@
+# Development overlay only, always after compose.yaml and compose.dev.yaml.
+name: alohris-geopunch
+
+services:
+  postgres:
+    volumes:
+      - type: bind
+        source: ./.docker-src/schema.sql
+        target: /opt/geopunch/schema.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - ./infra/docker/postgres/20-geopunch.sql:/docker-entrypoint-initdb.d/20-geopunch.sql:ro
+  web:
+    build:
+      args:
+        APP_SOURCE: .docker-src/web
+  automation:
+    build:
+      args:
+        APP_SOURCE: infra/docker/probe
+  mobile:
+    build:
+      args:
+        APP_SOURCE: .docker-src/mobile
+  android:
+    build:
+      args:
+        APP_SOURCE: .docker-src/mobile

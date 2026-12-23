@@ -1,0 +1,22 @@
+# Local configuration and generated inputs/outputs
+.env
+.env.*
+!.env.example
+.docker-src/
+.docker-src-*/
+artifacts/
+**/node_modules/
+**/.next/
+**/.expo/
+**/.gradle/
+**/dist/
+**/build/
+**/data/
+**/public/uploads/
+*.jks
+*.keystore
+*.pem
+*.key
+*.p12
+local.properties
+*.tsbuildinfo

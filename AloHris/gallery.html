@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AloHris · Android screen reference</title>
+<link rel="icon" href="design/alohris-emblem.svg">
+<style>
+  * { box-sizing:border-box }
+  [hidden] { display:none !important }
+  :root { font:16px/1.5 "Segoe UI", Arial, sans-serif; color:#003050; background:#f4f8fa; accent-color:#008f9f }
+  body, h1, h2, h3, p { margin:0 }
+  a { color:#006d7a; text-underline-offset:4px; text-decoration-thickness:1px }
+  :focus-visible { outline:3px solid #7c3aed; outline-offset:3px }
+  .wrap { max-width:1540px; margin:auto; padding-inline:clamp(16px,4vw,64px) }
+  header { background:#fff; border-top:4px solid #008f9f }
+  header .wrap { padding-block:20px 26px }
+  .top, .filters, .actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
+  .top { justify-content:space-between; margin-bottom:20px }
+  .top img { display:block; width:156px; height:auto }
+  nav { display:flex; flex-wrap:wrap; gap:18px; font-size:.94rem; font-weight:600 }
+  h1 { font-size:clamp(1.8rem,3vw,2.6rem); line-height:1.2; letter-spacing:-.035em }
+  p { color:#405d72 }
+  header p { margin-top:6px }
+  .bar { background:#fff; border-block:1px solid #dce7ee; position:sticky; top:0; z-index:1 }
+  .filters { padding-block:12px }
+  input, select, button { font:inherit; border:1px solid #bdcfd9; background:#fff; color:#003050; border-radius:10px; padding:9px 13px }
+  input { flex:1; min-width:0; max-width:480px }
+  select,button { cursor:pointer }
+  button:enabled:hover, select:hover { background:#e6f6f8 }
+  button:disabled { opacity:.5; cursor:default }
+  output { margin-left:auto; font-size:.92rem; color:#405d72 }
+  section { padding-top:32px }
+  main { padding-bottom:60px }
+  h2 { margin:0 0 16px; display:flex; align-items:center; gap:10px; font-size:1.34rem; letter-spacing:-.02em }
+  h2 span { background:#003050; color:white; font:600 .85rem/1.9 monospace; border-radius:7px; padding-inline:9px }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(245px,100%),1fr)); gap:18px }
+  article { background:white; display:flex; flex-direction:column; border:1px solid #dce7ee; border-radius:18px; padding:0 18px 16px; box-shadow:0 3px 12px #00305008; scroll-margin-top:120px }
+  article:hover { border-color:#008f9f }
+  .preview { display:block; background:#edf4f7; margin:0 -18px 15px; padding-block:12px; border-radius:17px 17px 0 0; cursor:zoom-in }
+  .preview img { display:block; width:100%; max-width:400px; height:auto; margin:auto }
+  h3 { font-size:1.04rem; line-height:1.35 }
+  article p { font-size:.91rem; margin:7px 0 16px }
+  .source { margin-top:auto; font-size:.87rem; font-weight:600; align-self:start }
+  #empty { margin-block:36px }
+  dialog { padding:0; border:0; background:#fff; color:#003050; border-radius:20px; width:min(800px,94vw); max-height:94dvh }
+  dialog::backdrop { background:#001c30cc }
+  .viewer { display:grid; grid-template-columns:1.1fr 1fr; align-items:center }
+  .viewer>img { display:block; width:100%; height:min(82dvh,820px); object-fit:contain; background:#edf4f7 }
+  .detail { padding:24px }
+  .detail p { margin-block:15px }
+  .actions { margin-top:26px; gap:8px }
+  .actions button { flex:1; font-size:.95rem }
+  .actions button:last-child { background:#003050; color:white; border-color:#003050 }
+  body:has(dialog[open]) { overflow:hidden }
+  @media(max-width:680px) {
+    .bar { position:static }
+    input { flex-basis:100%; max-width:none }
+    select { width:min(66%,260px) }
+    .viewer { display:block }
+    .viewer>img { height:60dvh }
+    .detail { padding:14px 18px }
+    .detail p { margin:6px 0; font-size:.9rem }
+    .detail h2 { font-size:1.1rem; margin:0 }
+    .actions { margin-top:10px }
+  }
+</style>
+</head>
+<body>
+  <header><div class="wrap">
+    <div class="top">
+      <img src="design/alohris-logo-512.png" alt="AloHris">
+      <nav aria-label="Design resources">
+        <a href="design/style-guide.png">Style guide</a>
+        <a href="design/design-tokens.json">Design tokens</a>
+        <a href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=0-1" target="_blank" rel="noopener">Figma ↗</a>
+      </nav>
+    </div>
+    <h1>Android screen reference</h1>
+    <p>28 screens across six flows · 23 December 2026</p>
+  </div></header>
+  <div class="bar"><div class="wrap filters">
+    <input type="search" aria-label="Search screens" placeholder="Search by screen number, task or Figma ID">
+    <select aria-label="Filter by flow">
+      <option value="">All flows</option>
+      <option value="1">Access &amp; setup</option>
+      <option value="2">Live shift</option>
+      <option value="3">Selfie attendance</option>
+      <option value="4">Exceptions &amp; field work</option>
+      <option value="5">Records &amp; tasks</option>
+      <option value="6">HR &amp; account</option>
+    </select>
+    <button id="reset" type="button">Reset</button>
+    <output aria-live="polite">28 screens</output>
+  </div></div>
+  <main class="wrap">
+    <p id="empty" hidden>No matching screens. Try a different search or reset the filters.</p>
+    <section data-flow="1" aria-labelledby="flow1">
+      <h2 id="flow1"><span>01</span>Access &amp; setup</h2>
+      <div class="grid">
+        <article id="screen-01">
+          <a class="preview" href="design/screens/01-splash.png" aria-label="Enlarge Splash &amp; Brand Launch"><img alt="Splash &amp; Brand Launch" width="400" height="783" src="design/screens/01-splash.png"></a>
+          <h3>01 · Splash &amp; Brand Launch</h3>
+          <p>Check for a saved session and show the HR connection status before launch.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-2" target="_blank" rel="noopener">Figma 1:2 ↗</a>
+        </article>
+        <article id="screen-02">
+          <a class="preview" href="design/screens/02-onboarding.png" aria-label="Enlarge Feature Onboarding"><img alt="Feature Onboarding" width="400" height="783" src="design/screens/02-onboarding.png"></a>
+          <h3>02 · Feature Onboarding</h3>
+          <p>Introduce selfie verification, GPS and HR sync. Skip or continue to company sign-in.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-93" target="_blank" rel="noopener">Figma 1:93 ↗</a>
+        </article>
+        <article id="screen-03">
+          <a class="preview" href="design/screens/03-company-login.png" aria-label="Enlarge Company Login"><img alt="Company Login" width="400" height="783" src="design/screens/03-company-login.png"></a>
+          <h3>03 · Company Login</h3>
+          <p>Enter a workspace code, email or employee ID and password. Fingerprint and Microsoft SSO appear as shortcuts.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-179" target="_blank" rel="noopener">Figma 1:179 ↗</a>
+        </article>
+        <article id="screen-04">
+          <a class="preview" href="design/screens/04-password-reset.png" aria-label="Enlarge Forgot Password &amp; OTP"><img alt="Forgot Password &amp; OTP" width="400" height="783" src="design/screens/04-password-reset.png"></a>
+          <h3>04 · Forgot Password &amp; OTP</h3>
+          <p>Verify a six-digit email code, handle expiry or resend, then enter and confirm a new password.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-286" target="_blank" rel="noopener">Figma 1:286 ↗</a>
+        </article>
+        <article id="screen-05">
+          <a class="preview" href="design/screens/05-permissions.png" aria-label="Enlarge Android Permissions Setup"><img alt="Android Permissions Setup" width="400" height="783" src="design/screens/05-permissions.png"></a>
+          <h3>05 · Android Permissions Setup</h3>
+          <p>Show camera and precise location requirements alongside notification and background sync readiness.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-392" target="_blank" rel="noopener">Figma 1:392 ↗</a>
+        </article>
+      </div>
+    </section>
+    <section data-flow="2" aria-labelledby="flow2">
+      <h2 id="flow2"><span>02</span>Live shift</h2>
+      <div class="grid">
+        <article id="screen-06">
+          <a class="preview" href="design/screens/06-home-ready.png" aria-label="Enlarge Home Dashboard (Ready)"><img alt="Home Dashboard (Ready)" width="400" height="783" src="design/screens/06-home-ready.png"></a>
+          <h3>06 · Home Dashboard (Ready)</h3>
+          <p>Show the assigned shift, clock, zone and sync status. Start check-in or open leave, visits, corrections and reports.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-500" target="_blank" rel="noopener">Figma 1:500 ↗</a>
+        </article>
+        <article id="screen-07">
+          <a class="preview" href="design/screens/07-home-active.png" aria-label="Enlarge Home Dashboard (Checked In)"><img alt="Home Dashboard (Checked In)" width="400" height="783" src="design/screens/07-home-active.png"></a>
+          <h3>07 · Home Dashboard (Checked In)</h3>
+          <p>Follow an active shift, start a break, check out, open the morning receipt or see tasks and team availability.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-698" target="_blank" rel="noopener">Figma 1:698 ↗</a>
+        </article>
+        <article id="screen-08">
+          <a class="preview" href="design/screens/08-break-tracker.png" aria-label="Enlarge Break / Pause Tracker"><img alt="Break / Pause Tracker" width="400" height="783" src="design/screens/08-break-tracker.png"></a>
+          <h3>08 · Break / Pause Tracker</h3>
+          <p>Choose a break type, add a note, track the allowance and resume the same shift.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-901" target="_blank" rel="noopener">Figma 1:901 ↗</a>
+        </article>
+      </div>
+    </section>
+    <section data-flow="3" aria-labelledby="flow3">
+      <h2 id="flow3"><span>03</span>Selfie attendance</h2>
+      <div class="grid">
+        <article id="screen-09">
+          <a class="preview" href="design/screens/09-check-in-camera.png" aria-label="Enlarge Check-In Camera (Selfie)"><img alt="Check-In Camera (Selfie)" width="400" height="783" src="design/screens/09-check-in-camera.png"></a>
+          <h3>09 · Check-In Camera (Selfie)</h3>
+          <p>Use the front camera with liveness cues, a teal guide, GPS accuracy and a time and location stamp. Gallery uploads are disabled.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-1041" target="_blank" rel="noopener">Figma 1:1041 ↗</a>
+        </article>
+        <article id="screen-10">
+          <a class="preview" href="design/screens/10-check-in-review.png" aria-label="Enlarge Review Check-In"><img alt="Review Check-In" width="400" height="783" src="design/screens/10-check-in-review.png"></a>
+          <h3>10 · Review Check-In</h3>
+          <p>Review the selfie, zone, shift and device. Pick office, field or WFH, add a note, retake or submit.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-1127" target="_blank" rel="noopener">Figma 1:1127 ↗</a>
+        </article>
+        <article id="screen-11">
+          <a class="preview" href="design/screens/11-check-in-receipt.png" aria-label="Enlarge Check-In Recorded &amp; HR Sync"><img alt="Check-In Recorded &amp; HR Sync" width="400" height="783" src="design/screens/11-check-in-receipt.png"></a>
+          <h3>11 · Check-In Recorded &amp; HR Sync</h3>
+          <p>Inspect the check-in receipt and upload, location and HR sync steps. Continue to the active shift or open proof.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-1247" target="_blank" rel="noopener">Figma 1:1247 ↗</a>
+        </article>
+        <article id="screen-12">
+          <a class="preview" href="design/screens/12-check-out-camera.png" aria-label="Enlarge Check-Out Camera (Selfie)"><img alt="Check-Out Camera (Selfie)" width="400" height="783" src="design/screens/12-check-out-camera.png"></a>
+          <h3>12 · Check-Out Camera (Selfie)</h3>
+          <p>Use the coral exit camera with shift duration, location and identity cues.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-1371" target="_blank" rel="noopener">Figma 1:1371 ↗</a>
+        </article>
+        <article id="screen-13">
+          <a class="preview" href="design/screens/13-check-out-review.png" aria-label="Enlarge Review Check-Out"><img alt="Review Check-Out" width="400" height="783" src="design/screens/13-check-out-review.png"></a>
+          <h3>13 · Review Check-Out</h3>
+          <p>Compare entry and exit images, net work, breaks, overtime and task completion. Add a handover, retake or submit.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-1455" target="_blank" rel="noopener">Figma 1:1455 ↗</a>
+        </article>
+        <article id="screen-14">
+          <a class="preview" href="design/screens/14-check-out-complete.png" aria-label="Enlarge Check-Out Complete"><img alt="Check-Out Complete" width="400" height="783" src="design/screens/14-check-out-complete.png"></a>
+          <h3>14 · Check-Out Complete</h3>
+          <p>See elapsed time, paired images, HR and payroll results and the next shift. Open records or sign out.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-1601" target="_blank" rel="noopener">Figma 1:1601 ↗</a>
+        </article>
+      </div>
+    </section>
+    <section data-flow="4" aria-labelledby="flow4">
+      <h2 id="flow4"><span>04</span>Exceptions &amp; field work</h2>
+      <div class="grid">
+        <article id="screen-15">
+          <a class="preview" href="design/screens/15-outside-zone.png" aria-label="Enlarge Outside Work Zone (Geofence)"><img alt="Outside Work Zone (Geofence)" width="400" height="783" src="design/screens/15-outside-zone.png"></a>
+          <h3>15 · Outside Work Zone (Geofence)</h3>
+          <p>Review distance from the permitted zone and send a reason, explanation, selfie and coordinates for manager approval.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-1746" target="_blank" rel="noopener">Figma 1:1746 ↗</a>
+        </article>
+        <article id="screen-16">
+          <a class="preview" href="design/screens/16-offline-sync.png" aria-label="Enlarge Offline Queue &amp; HR Auto-Sync"><img alt="Offline Queue &amp; HR Auto-Sync" width="400" height="783" src="design/screens/16-offline-sync.png"></a>
+          <h3>16 · Offline Queue &amp; HR Auto-Sync</h3>
+          <p>Inspect pending and recent uploads, retry manually and choose mobile data or Wi-Fi preferences.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-1861" target="_blank" rel="noopener">Figma 1:1861 ↗</a>
+        </article>
+        <article id="screen-17">
+          <a class="preview" href="design/screens/17-field-visit.png" aria-label="Enlarge Client / Field Visit Log"><img alt="Client / Field Visit Log" width="400" height="783" src="design/screens/17-field-visit.png"></a>
+          <h3>17 · Client / Field Visit Log</h3>
+          <p>Record a site, purpose, outcome and selfie. Follow the visit timeline, distance and estimated claim.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-1986" target="_blank" rel="noopener">Figma 1:1986 ↗</a>
+        </article>
+        <article id="screen-18">
+          <a class="preview" href="design/screens/18-punch-correction.png" aria-label="Enlarge Missed Punch / Regularization"><img alt="Missed Punch / Regularization" width="400" height="783" src="design/screens/18-punch-correction.png"></a>
+          <h3>18 · Missed Punch / Regularization</h3>
+          <p>Compare recorded and requested punch times. Add a reason, justification and optional proof for review.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-2150" target="_blank" rel="noopener">Figma 1:2150 ↗</a>
+        </article>
+      </div>
+    </section>
+    <section data-flow="5" aria-labelledby="flow5">
+      <h2 id="flow5"><span>05</span>Records &amp; tasks</h2>
+      <div class="grid">
+        <article id="screen-19">
+          <a class="preview" href="design/screens/19-calendar.png" aria-label="Enlarge Attendance Calendar"><img alt="Attendance Calendar" width="400" height="783" src="design/screens/19-calendar.png"></a>
+          <h3>19 · Attendance Calendar</h3>
+          <p>Browse attendance by month and day with status totals, a selected-day card, reports and analytics.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-2244" target="_blank" rel="noopener">Figma 1:2244 ↗</a>
+        </article>
+        <article id="screen-20">
+          <a class="preview" href="design/screens/20-attendance-report.png" aria-label="Enlarge Attendance Report Log"><img alt="Attendance Report Log" width="400" height="783" src="design/screens/20-attendance-report.png"></a>
+          <h3>20 · Attendance Report Log</h3>
+          <p>Filter punch pairs by attendance status, inspect location and duration and export CSV or PDF.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-2498" target="_blank" rel="noopener">Figma 1:2498 ↗</a>
+        </article>
+        <article id="screen-21">
+          <a class="preview" href="design/screens/21-day-receipt.png" aria-label="Enlarge Single Day Punch Receipt"><img alt="Single Day Punch Receipt" width="400" height="783" src="design/screens/21-day-receipt.png"></a>
+          <h3>21 · Single Day Punch Receipt</h3>
+          <p>Inspect paired selfies, coordinates, accuracy, breaks, net time, sync ID and integrity details. Raise a query or share proof.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-2694" target="_blank" rel="noopener">Figma 1:2694 ↗</a>
+        </article>
+        <article id="screen-22">
+          <a class="preview" href="design/screens/22-insights.png" aria-label="Enlarge My Analytics &amp; Insights"><img alt="My Analytics &amp; Insights" width="400" height="783" src="design/screens/22-insights.png"></a>
+          <h3>22 · My Analytics &amp; Insights</h3>
+          <p>Review punctuality, streaks, sync rate, average daily hours, overtime and weekly comparisons.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-2850" target="_blank" rel="noopener">Figma 1:2850 ↗</a>
+        </article>
+        <article id="screen-23">
+          <a class="preview" href="design/screens/23-tasks.png" aria-label="Enlarge Today's Work &amp; Tasks"><img alt="Today's Work &amp; Tasks" width="400" height="783" src="design/screens/23-tasks.png"></a>
+          <h3>23 · Today's Work &amp; Tasks</h3>
+          <p>Track tasks by due time and priority, add items, mark completion and submit the daily update.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-3009" target="_blank" rel="noopener">Figma 1:3009 ↗</a>
+        </article>
+      </div>
+    </section>
+    <section data-flow="6" aria-labelledby="flow6">
+      <h2 id="flow6"><span>06</span>HR &amp; account</h2>
+      <div class="grid">
+        <article id="screen-24">
+          <a class="preview" href="design/screens/24-leave-request.png" aria-label="Enlarge Leave Balance &amp; Apply"><img alt="Leave Balance &amp; Apply" width="400" height="783" src="design/screens/24-leave-request.png"></a>
+          <h3>24 · Leave Balance &amp; Apply</h3>
+          <p>Review balances, choose leave type and dates, check duration and nominate a colleague for handover.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-3140" target="_blank" rel="noopener">Figma 1:3140 ↗</a>
+        </article>
+        <article id="screen-25">
+          <a class="preview" href="design/screens/25-approvals.png" aria-label="Enlarge Manager Approvals Hub"><img alt="Manager Approvals Hub" width="400" height="783" src="design/screens/25-approvals.png"></a>
+          <h3>25 · Manager Approvals Hub</h3>
+          <p>Filter team requests by zone, leave or correction. Approve or reject individual requests or approve a selection.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-3304" target="_blank" rel="noopener">Figma 1:3304 ↗</a>
+        </article>
+        <article id="screen-26">
+          <a class="preview" href="design/screens/26-notifications.png" aria-label="Enlarge Notifications &amp; HR Notices"><img alt="Notifications &amp; HR Notices" width="400" height="783" src="design/screens/26-notifications.png"></a>
+          <h3>26 · Notifications &amp; HR Notices</h3>
+          <p>Read sync updates, approvals, reminders and company announcements. Mark all as read.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-3462" target="_blank" rel="noopener">Figma 1:3462 ↗</a>
+        </article>
+        <article id="screen-27">
+          <a class="preview" href="design/screens/27-profile.png" aria-label="Enlarge Profile, Digital ID &amp; Settings"><img alt="Profile, Digital ID &amp; Settings" width="400" height="783" src="design/screens/27-profile.png"></a>
+          <h3>27 · Profile, Digital ID &amp; Settings</h3>
+          <p>Show the employee QR badge, biometric and sync preferences, shift, zone, password, language and support.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-3612" target="_blank" rel="noopener">Figma 1:3612 ↗</a>
+        </article>
+        <article id="screen-28">
+          <a class="preview" href="design/screens/28-sign-out.png" aria-label="Enlarge Sign Out &amp; Shift Guard"><img alt="Sign Out &amp; Shift Guard" width="400" height="783" src="design/screens/28-sign-out.png"></a>
+          <h3>28 · Sign Out &amp; Shift Guard</h3>
+          <p>Check open shift and upload status before choosing check-out, immediate sign-out or cancel.</p>
+          <a class="source" href="https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=1-3810" target="_blank" rel="noopener">Figma 1:3810 ↗</a>
+        </article>
+      </div>
+    </section>
+  </main>
+  <dialog aria-labelledby="title">
+    <div class="viewer">
+      <img id="zoom" alt="">
+      <div class="detail">
+        <div aria-live="polite"><h2 id="title"></h2><p id="summary"></p></div>
+        <a id="full" href="#">Full PNG</a> · <a id="figma" href="#" target="_blank" rel="noopener">Open in Figma ↗</a>
+        <div class="actions">
+          <button id="prev" aria-label="Previous screen">← Prev</button>
+          <button id="next" aria-label="Next screen">Next →</button>
+          <button id="close" autofocus>Close</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+<script>
+  const el = selector => document.querySelector(selector);
+  const search = el('input'), flow = el('select'), dialog = el('dialog');
+  const cards = [...document.querySelectorAll('article')];
+  let shown = cards, current;
+  function filter() {
+    const words = search.value.trim().toLowerCase().split(/\s+/);
+    shown = cards.filter(card => {
+      const match = !flow.value || flow.value === card.closest('section').dataset.flow;
+      const value = card.textContent.toLowerCase();
+      card.hidden = !match || !words.every(word => value.includes(word));
+      return !card.hidden;
+    });
+    document.querySelectorAll('section').forEach(s => s.hidden = !s.querySelector('article:not([hidden])'));
+    el('output').value = shown.length + (shown.length === 1 ? ' screen' : ' screens');
+    el('#empty').hidden = shown.length > 0;
+    if (window.scrollY > el('header').offsetHeight) window.scrollTo(0,el('header').offsetHeight);
+  }
+  function show(card) {
+    current = card;
+    el('#zoom').src = el('#full').href = card.querySelector('.preview').href;
+    el('#zoom').alt = el('#title').textContent = card.querySelector('h3').textContent;
+    el('#summary').textContent = card.querySelector('p').textContent;
+    el('#figma').href = card.querySelector('.source').href;
+    el('#prev').disabled = el('#next').disabled = shown.length < 2;
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
+  }
+  function step(direction) {
+    show(shown[(shown.indexOf(current) + direction + shown.length) % shown.length]);
+  }
+  search.oninput = flow.onchange = filter;
+  el('#reset').onclick = () => { search.value = flow.value = ''; filter(); search.focus(); };
+  for (const card of cards) {
+    card.querySelector('.preview').onclick = event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || !dialog.showModal) return;
+      event.preventDefault();
+      show(card);
+    };
+  }
+  el('#prev').onclick = () => step(-1);
+  el('#next').onclick = () => step(1);
+  el('#close').onclick = () => dialog.close();
+  dialog.onkeydown = event => {
+    if (event.key === 'ArrowLeft') step(-1);
+    if (event.key === 'ArrowRight') step(1);
+  };
+  filter();
+</script>
+</body>
+</html>

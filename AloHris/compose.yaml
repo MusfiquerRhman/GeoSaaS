@@ -1,0 +1,53 @@
+name: alohris-dev
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: alohris
+      POSTGRES_USER: alohris_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run node infra/docker/setup.mjs}
+      WEB_DB_PASSWORD: ${WEB_DB_PASSWORD:?Missing web database password}
+      AUTOMATION_DB_PASSWORD: ${AUTOMATION_DB_PASSWORD:?Missing worker database password}
+      MIGRATION_DB_PASSWORD: ${MIGRATION_DB_PASSWORD:?Missing migration database password}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/docker/postgres/10-roles.sql:/docker-entrypoint-initdb.d/10-roles.sql:ro
+    healthcheck:
+      # TCP is unavailable while the image runs first-boot initialization.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    user: redis
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?Missing Redis password}
+    # Pass the password over stdin to keep it out of the redis-server command line.
+    command:
+      - sh
+      - -ec
+      - |
+        exec redis-server - <<EOF
+        requirepass $$REDISCLI_AUTH
+        appendonly yes
+        appendfsync everysec
+        maxmemory-policy noeviction
+        EOF
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+
+volumes:
+  postgres_data:
+  redis_data:
+  attendance_uploads:
+  private_reports:

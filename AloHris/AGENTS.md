@@ -1,0 +1,13 @@
+# AloHris project context
+
+For work in this folder, start with [README.md](README.md) for product decisions, stack and design sources.
+
+- Follow the [folder structure](docs/FOLDER-STRUCTURE.md). Phase 2 includes an independent [automation server](alohris-automation/README.md) with BullMQ and Redis. Keep database models and job contracts shared between web and workers. Commit the authoritative audit event and outbox entries with each audited change. Make worker retries tenant-aware and safe to replay.
+- Track implementation against [DEVELOPMENT-PLAN.md](DEVELOPMENT-PLAN.md). Read [TENANCY.md](TENANCY.md) for registration, company codes, automatic provisioning, record history and tenant deletion. Separate PostgreSQL schemas are the proposed design for the Phase 1 prototype. Confirm isolation and operating cost before adopting it.
+- The starting codebases are GeoPunch web and API at `E:\GeoPunch\geo_punch_next_app` and Expo React Native at `E:\GeoPunch\geo_punch`. Read [GEOPUNCH.md](GEOPUNCH.md) and [SCREEN-MAP.md](SCREEN-MAP.md) before adapting functionality. Use AloHris for the target experience and NEXUS for structure. Preserve installed Android contracts and historical records during migration.
+- Follow the NEXUS code and folder conventions and Atomic Design as documented in [NEXUS.md](NEXUS.md). The local source is `E:\RC Nexus\NEXUS\NEXUS`. Use its Users, Teams, Permissions and Authorizations modules as examples.
+- Read [ACCESS.md](ACCESS.md) before implementing administration, data queries or approvals. Module permissions belong to individual users. Never infer them from a level or department. The Admin checkbox grants visibility across that tenant only. Non-admin access is limited to selected internal companies and departments. Admins assign named personnel to approval types in a dedicated module.
+- Apply the same rules to web, Android, tRPC and REST. Keep approval assignments separate from reporting lines, ordinary update permissions and data visibility.
+- For Android, consult [DESIGN.md](DESIGN.md), then look up the relevant screen numbers, local PNGs and Figma IDs in [design/screens.json](design/screens.json). The visual measurements are in [design/design-tokens.json](design/design-tokens.json).
+- For web admin, API and data work, consult [HRIS.md](HRIS.md). Distinguish confirmed choices from proposals. The Figma source covers Android only.
+- Keep business rules, employee identities, times, amounts, credentials and verification results from the mockups out of production defaults. Treat product decisions made later as authoritative and update the reference when they change.
