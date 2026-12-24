@@ -2,9 +2,9 @@
 
 [Development plan](../DEVELOPMENT-PLAN.md) · [Folder structure](../docs/FOLDER-STRUCTURE.md) · [Tenant lifecycle and history](../TENANCY.md)
 
-The [Dockerfile](Dockerfile) builds the independent worker image. During migration, the [Docker guide](../docs/DOCKER.md) explains how to exercise its queue and database connections with an isolated probe. Business queues and the outbox dispatcher remain Phase 2 work.
+The [Dockerfile](Dockerfile) builds an independent TypeScript service with BullMQ, Redis and the shared Prisma package. [Phase 2 commands and tests](../docs/PHASE-2.md) cover the dispatcher, employee history, in-app notifications, report scheduling, health and recovery. The [GeoPunch overlay](../docs/DOCKER.md) has its own isolated probe.
 
-**Phase 2 deliverable.** Build an independently deployable TypeScript and Node.js process using BullMQ, Redis and the shared Prisma/PostgreSQL package. Start with a separate Docker container on the same host as the web service. Allow the worker to move to another host or scale by queue if measurements justify it.
+Run `npm run build` and `npm start` with the job registry URL, its tenant credentials, Redis URL and a private report directory. Compose provides these in development. Run `npm run healthcheck` inside the container. The endpoint listens on loopback at port 4100. Each process handles up to two history jobs, two notifications and one report concurrently, with one task per tenant and kind. SIGTERM stops polling and drains active jobs before closing connections.
 
 ## Request and job flow
 

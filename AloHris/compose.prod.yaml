@@ -7,6 +7,9 @@ services:
     restart: unless-stopped
 
   web:
+    env_file:
+      - path: ./.env.tenants.web
+        required: false
     build:
       context: .
       dockerfile: alohris-web/Dockerfile
@@ -30,13 +33,16 @@ services:
       postgres:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login',{redirect:'manual'}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health',{redirect:'manual'}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 20s
       timeout: 10s
       retries: 5
       start_period: 60s
 
   automation:
+    env_file:
+      - path: ./.env.tenants.job
+        required: false
     build:
       context: .
       dockerfile: alohris-automation/Dockerfile

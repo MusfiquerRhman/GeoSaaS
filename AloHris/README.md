@@ -6,7 +6,13 @@ AloHris is a multi-tenant SaaS HRIS with an Android app for employees and assign
 
 **[Project folder structure](docs/FOLDER-STRUCTURE.md)** · [Phase 2 automation server](alohris-automation/README.md)
 
-**[Docker setup and commands](docs/DOCKER.md)** · Run PostgreSQL and Redis now or start the isolated GeoPunch web, Expo and worker test stack. The production configuration expects the future AloHris applications.
+**[Run the Phase 2 web app and automation server](docs/PHASE-2.md)** · [Local sign-in](http://127.0.0.1:3200/login). Use `ALO-A`, `ALO-B` or `ALO-C`, username `owner` and the corresponding entry in the local `.env.owners`. The admin workspace currently covers employee profiles, revision history and background jobs.
+
+**[Phase 1 PostgreSQL and Prisma setup](packages/database/README.md)** · [A/B/C isolation and restore results](docs/PHASE-1-DATABASE.md). The development database runs on `127.0.0.1:5434`. The separate GeoPunch stack uses port 5433.
+
+**[GeoPunch migration, photo verification and scale report](docs/PHASE-1-REHEARSAL.md)** · The masked rehearsal reconciled 994 punches. Production migration still requires the corresponding photo volumes.
+
+**[Docker setup and commands](docs/DOCKER.md)** · Run Next.js, automation, PostgreSQL and Redis together. The legacy GeoPunch web, Expo and probe use their own Compose project.
 
 **[Browse all 28 Android screens offline](gallery.html)** · [Open the source in Figma](https://www.figma.com/design/4Wn5qeMkc1NwP24KOIeBvj/AloHris-Attendance-%E2%80%94-Android-UI--28-Screens-?node-id=0-1) · [View the style guide](design/style-guide.png)
 
@@ -41,7 +47,7 @@ Follow the **NEXUS code and folder structure** and **Atomic Design**. Implement 
 | APIs | tRPC and REST |
 | Automation | TypeScript, Node.js, Redis, BullMQ and Docker |
 
-The target stack comes from the project brief. [HRIS.md](HRIS.md) labels proposed responsibilities and open choices. The AloHris folder contains the plan, design references and destination directories. The working GeoPunch applications remain at `E:\GeoPunch\geo_punch_next_app` and `E:\GeoPunch\geo_punch`.
+The target stack comes from the project brief. [HRIS.md](HRIS.md) labels proposed responsibilities and open choices. The AloHris database prototype is in `packages/database`. The working GeoPunch applications remain at `E:\GeoPunch\geo_punch_next_app` and `E:\GeoPunch\geo_punch`.
 
 ## Source and upkeep
 

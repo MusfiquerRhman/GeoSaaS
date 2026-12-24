@@ -31,8 +31,11 @@ if (flag === '--geopunch') {
   }
   const ddl = readFileSync(join(legacy, 'SQL', 'CREATE TABLES.sql'), 'utf8').replaceAll('\r\n', '\n')
   // Never feed unreviewed SQL or an export of real customer records to the initializer.
-  if (createHash('sha256').update(ddl).digest('hex') !==
-      '596f712e2d48731fbd0f7ff4bba0faccd6dde19646d860cebb940ce63369edf3') {
+  const reviewed = [
+    '596f712e2d48731fbd0f7ff4bba0faccd6dde19646d860cebb940ce63369edf3',
+    'c822f55851c8269bc361b801042e2aa7ae40e0cc4b9843b7f9710f87ae5b2407', // Admin read-only flag
+  ]
+  if (!reviewed.includes(createHash('sha256').update(ddl).digest('hex'))) {
     throw new Error('GeoPunch DDL changed. Review the schema before updating its checksum.')
   }
   const temp = mkdtempSync(join(root, '.docker-src-'))

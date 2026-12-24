@@ -3,6 +3,8 @@ name: alohris-geopunch
 
 services:
   postgres:
+    ports: !override
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
     volumes:
       - type: bind
         source: ./.docker-src/schema.sql
@@ -12,10 +14,16 @@ services:
           create_host_path: false
       - ./infra/docker/postgres/20-geopunch.sql:/docker-entrypoint-initdb.d/20-geopunch.sql:ro
   web:
+    env_file: !reset []
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login',{redirect:'manual'}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+    ports: !override
+      - "${DEV_BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-3100}:3000"
     build:
       args:
         APP_SOURCE: .docker-src/web
   automation:
+    env_file: !reset []
     build:
       args:
         APP_SOURCE: infra/docker/probe

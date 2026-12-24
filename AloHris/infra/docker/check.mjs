@@ -48,6 +48,19 @@ assert.ok(!base.services.postgres.ports)
 const dev = config('dev')
 const legacy = config('dev', 'geopunch')
 const prod = config('prod')
+assert.equal(dev.services.postgres.ports.length,1)
+assert.equal(legacy.services.postgres.ports.length,1)
+assert.notEqual(dev.services.postgres.ports[0].published,legacy.services.postgres.ports[0].published)
+assert.notEqual(dev.services.web.ports[0].published, legacy.services.web.ports[0].published)
+assert.match(dev.services.web.healthcheck.test.join(' '), /\/api\/health/)
+assert.match(legacy.services.web.healthcheck.test.join(' '), /\/login/)
+for (const stack of [dev, prod, legacy]) {
+  for (const [service, purpose] of [['web', 'web'], ['automation', 'job']]) {
+    const keys = Object.keys(stack.services[service].environment)
+    const credentials = keys.filter(key => /^t_[a-f0-9]{32}_/.test(key))
+    assert.ok(credentials.every(key => stack !== legacy && key.endsWith('_' + purpose)))
+  }
+}
 assert.equal(new Set([dev, legacy, prod].map(c => c.volumes.postgres_data.name)).size, 3)
 assert.equal(dev.services.web.build.target, 'development')
 assert.equal(legacy.services.automation.build.args.APP_SOURCE, 'infra/docker/probe')

@@ -1,0 +1,149 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../../src/generated/platform"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// The registry contains routing and lifecycle metadata only.
+enum TenantState {
+  provisioning
+  active
+  suspended
+  deletion_pending
+  deleted
+}
+
+model Tenant {
+  id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name             String
+  schemaName       String            @unique @map("schema_name") @db.VarChar(34)
+  state            TenantState       @default(provisioning)
+  generation       Int               @default(1)
+  schemaVersion    Int               @default(0) @map("schema_version")
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  companyCodes     CompanyCode[]
+  registration     Registration?
+  runs             ProvisioningRun[]
+  migrations       TenantMigration[]
+  deletionRequests DeletionRequest[]
+  events           LifecycleEvent[]
+
+  @@map("tenants")
+}
+
+model CompanyCode {
+  code      String    @id @db.VarChar(32)
+  tenantId  String    @map("tenant_id") @db.Uuid
+  retiredAt DateTime? @map("retired_at") @db.Timestamptz(6)
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId])
+  @@map("company_codes")
+}
+
+model Registration {
+  requestId  String    @id @map("request_id") @db.Uuid
+  tenantId   String    @unique @map("tenant_id") @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  verifiedAt DateTime? @map("verified_at") @db.Timestamptz(6)
+  expiresAt  DateTime? @map("expires_at") @db.Timestamptz(6)
+  tenant     Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@map("registrations")
+}
+
+model ProvisioningRun {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId  String    @map("tenant_id") @db.Uuid
+  status    String
+  startedAt DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
+  endedAt   DateTime? @map("ended_at") @db.Timestamptz(6)
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, startedAt])
+  @@map("provisioning_runs")
+}
+
+model TenantMigration {
+  tenantId  String   @map("tenant_id") @db.Uuid
+  version   Int
+  checksum  String   @db.Char(64)
+  appliedAt DateTime @default(now()) @map("applied_at") @db.Timestamptz(6)
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@id([tenantId, version])
+  @@map("tenant_migrations")
+}
+
+model DeletionRequest {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  requestedBy String    @map("requested_by") @db.Uuid
+  requestedAt DateTime  @default(now()) @map("requested_at") @db.Timestamptz(6)
+  purgeAfter  DateTime? @map("purge_after") @db.Timestamptz(6)
+  status      String
+  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId])
+  @@map("deletion_requests")
+}
+
+model LifecycleEvent {
+  id         String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId   String        @map("tenant_id") @db.Uuid
+  generation Int
+  action     String
+  occurredAt DateTime      @default(now()) @map("occurred_at") @db.Timestamptz(6)
+  tenant     Tenant        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  outbox     OutboxEvent[]
+
+  @@unique([tenantId, generation, id])
+  @@map("lifecycle_events")
+}
+
+// Shared shape, physically separate in the platform and each tenant schema.
+model OutboxEvent {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId       String           @map("tenant_id") @db.Uuid
+  generation     Int
+  eventId        String           @map("event_id") @db.Uuid
+  kind           String
+  payloadVersion Int              @default(1) @map("payload_version")
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  publishedAt    DateTime?        @map("published_at") @db.Timestamptz(6)
+  jobs           JobRun[]
+  processed      ProcessedEvent[]
+  event          LifecycleEvent   @relation(fields: [tenantId, generation, eventId], references: [tenantId, generation, id], onDelete: Restrict)
+
+  @@unique([tenantId, eventId, kind])
+  @@index([publishedAt, createdAt])
+  @@map("outbox_events")
+}
+
+model JobRun {
+  id        String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  outboxId  String      @map("outbox_id") @db.Uuid
+  attempt   Int
+  state     String
+  startedAt DateTime    @default(now()) @map("started_at") @db.Timestamptz(6)
+  endedAt   DateTime?   @map("ended_at") @db.Timestamptz(6)
+  outbox    OutboxEvent @relation(fields: [outboxId], references: [id], onDelete: Restrict)
+
+  @@unique([outboxId, attempt])
+  @@map("job_runs")
+}
+
+model ProcessedEvent {
+  outboxId    String      @map("outbox_id") @db.Uuid
+  consumer    String
+  processedAt DateTime    @default(now()) @map("processed_at") @db.Timestamptz(6)
+  outbox      OutboxEvent @relation(fields: [outboxId], references: [id], onDelete: Restrict)
+
+  @@id([outboxId, consumer])
+  @@map("processed_events")
+}

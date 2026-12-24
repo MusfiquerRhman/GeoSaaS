@@ -1,0 +1,30 @@
+{
+  "name": "alohris-automation",
+  "type": "module",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/server.js",
+    "healthcheck": "node scripts/health.mjs",
+    "lint": "eslint src tests --max-warnings 0",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@alohris/database": "file:../packages/database",
+    "@alohris/job-contracts": "file:../packages/job-contracts",
+    "@alohris/shared-types": "file:../packages/shared-types",
+    "bullmq": "^6.3.10",
+    "ioredis": "^6.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.16.0",
+    "typescript": "^5.9.3",
+    "tsx": "^4.20.0",
+    "eslint": "^9.39.0",
+    "typescript-eslint": "^8.54.0",
+    "@eslint/js": "^9.39.0"
+  }
+}

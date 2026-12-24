@@ -12,6 +12,8 @@ Run these PowerShell commands in `E:\Geo Punch SaaS\AloHris`. Use Docker Desktop
 
 Keep these project names distinct. A shared `-p` or `COMPOSE_PROJECT_NAME` overrides the separation of their volumes. Use the same files and project name for every command on one stack.
 
+For the current AloHris web app, run `node infra/docker/phase2.mjs setup`. This installs dependencies, applies development migrations, creates fixture access and starts the four services. [Sign in and verify Phase 2](PHASE-2.md). Use sections 1–3 below for database-only work or the separate legacy project.
+
 ## 1. Start the database and Redis
 
 ```powershell
@@ -25,7 +27,7 @@ docker compose exec redis redis-cli ping
 
 [Setup](../infra/docker/setup.mjs) creates a local, ignored `.env` from [.env.example](../.env.example) with independent random hexadecimal credentials. It preserves an existing file. Keep these secrets private. Avoid sharing unredacted `docker compose config` output. Use `node infra/docker/check.mjs` to validate the Compose combinations using placeholders.
 
-The base publishes no ports. To connect a host database tool, run `docker compose -f compose.yaml -f compose.dev.yaml up -d --wait postgres redis` and use `127.0.0.1:5433`, database `alohris`. Stop this stack before starting the GeoPunch stack on the same published PostgreSQL port.
+The base publishes no ports. To connect a host database tool, run `docker compose -f compose.yaml -f compose.dev.yaml up -d --wait postgres redis` and use `127.0.0.1:5434`, database `alohris`. The development stack reads `ALOHRIS_DB_PORT` and GeoPunch uses `POSTGRES_PORT` (5433). Keep those ports distinct. See the [database package](../packages/database/README.md) for the optional Phase 1 migrations and synthetic A/B/C fixtures.
 
 The [first-boot SQL](../infra/docker/postgres/10-roles.sql) creates separate logins for web, automation and migrations. The bootstrap owner stays inside PostgreSQL. Only `alohris_migrate` gets permission to create schemas among the three app roles. Future migrations must explicitly grant access to platform and tenant objects. No tenant, HR tables or admin account are seeded by default. See the [tenancy plan](../TENANCY.md).
 
@@ -67,18 +69,17 @@ Only public mobile options go to Expo. Use HTTP solely for local testing. Use an
 
 ## 4. Switch to the AloHris applications
 
-The following commands require each selected project to contain its implementation, `package.json` and `package-lock.json`. Leave out the GeoPunch overlay. The real app builds intentionally fail when source files are missing.
+After [first setup](PHASE-2.md), rebuild or watch the web and worker with the following commands. AloHris uses port 3200 locally. The mobile target remains reserved for the React Native work.
 
 ```powershell
 $dev = @('-f','compose.yaml','-f','compose.dev.yaml')
 docker compose @dev up -d --build --wait
-docker compose @dev --profile mobile up -d --build --wait mobile
-docker compose @dev --profile mobile watch
+docker compose @dev watch web automation
 ```
 
 | Build | Expected contract |
 | --- | --- |
-| [Web](../alohris-web/Dockerfile) | `npm run dev` starts Next.js on 3000. `npm run build` generates clients and builds with `output: "standalone"`. Keep `/login` public or update the health check. The same service hosts the dashboard, tRPC and REST. |
+| [Web](../alohris-web/Dockerfile) | `npm run dev` starts Next.js on 3000. Docker generates clients before building standalone Next.js. The health check uses `/api/health`. The same service hosts the dashboard, tRPC and REST. |
 | [Automation](../alohris-automation/Dockerfile) | `npm run build`, then production dependencies only. `npm start` runs workers and handles shutdown. `npm run healthcheck` must verify worker readiness. The worker has no published port. |
 | [Mobile](../alohris-mobile/Dockerfile) | Expo CLI, Expo Router, native modules and an Android debug target. Use the same profile commands with `@dev` in place of `@geo`. |
 
@@ -96,7 +97,7 @@ docker compose --env-file /etc/alohris/production.env -f compose.yaml -f compose
 docker compose --env-file /etc/alohris/production.env -f compose.yaml -f compose.prod.yaml up -d --wait
 ```
 
-This is a deployment template. The application implementations, migration scripts, TLS endpoint, production secrets and tested backup and restore procedure must be in place before a live launch. Never use the GeoPunch overlay in production. The web service uses secure cookies and reads private reports through a read-only mount. The worker writes reports. Only web mounts private attendance evidence. Redis uses append-only persistence and `noeviction`. PostgreSQL remains authoritative for the planned audit log and transactional outbox.
+The production configuration is a deployment template. Supply separate web and worker tenant credentials from a production secret store, configure TLS, apply reviewed migrations and test recovery before launch. Keep all development credential files and the GeoPunch overlay off production hosts. Only the worker writes private reports. Web uses secure cookies and a read-only reports mount. Redis uses append-only persistence and `noeviction`. PostgreSQL holds the audit log and transactional outbox.
 
 ## Optional maps
 

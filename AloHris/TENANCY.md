@@ -8,6 +8,8 @@
 
 ## Storage decision
 
+[Phase 1 results](docs/PHASE-1-DATABASE.md) cover the initial A/B/C isolation checks. Each development schema uses `t_` and the full tenant UUID without hyphens. Continue with this layout through Phase 2 after the [masked migration and 200-company test](docs/PHASE-1-REHEARSAL.md). Measure production capacity at pilot time. Keep the shared database grant serialized and the per-tenant migrations independent.
+
 **Phase 1 recommendation.** Test one PostgreSQL schema per registered customer. Each schema contains the same customer tables with the same names. Company codes are user-facing. A permanent internal ID determines the database schema. The examples below abbreviate those internal IDs.
 
 | Registered customer | Login code | Users | History | Attendance |

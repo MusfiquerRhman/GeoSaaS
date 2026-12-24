@@ -6,7 +6,7 @@
 
 **Starting point.** Evolve the existing GeoPunch Next.js and Expo React Native projects. Follow [NEXUS code organization](NEXUS.md) and the [AloHris Android designs](gallery.html). Preserve existing employee IDs, punch history, evidence and installed Android clients during migration.
 
-**Proposed database decision.** Give each registered customer a PostgreSQL schema with its own tables, such as `t_01.users` and `t_01.users_history`. Keep a small shared registry for company codes and lifecycle operations. A company code identifies the customer at sign-in. An administrator's access ends at that customer's boundary. [Compare this with prefixed tables and see the A/B/C example](TENANCY.md#storage-decision).
+**Phase 1 decision.** Continue with one PostgreSQL schema per registered customer and a shared registry for company codes and lifecycle operations. Each customer has separate web and job logins. The local prototype passed [isolation and scaling tests](docs/PHASE-1-REHEARSAL.md#scalability) through 200 companies. Confirm production capacity during the pilot. [Storage options and A/B/C example](TENANCY.md#storage-decision).
 
 ## Delivery order
 
@@ -26,15 +26,21 @@ Work proceeds in dependency order. The checkboxes are implementation tasks. Date
 
 ## Phase 1 · Database and migration foundations
 
-- [ ] Inventory the GeoPunch working tree and reconcile the Prisma model, actual database, SQL patches and both photo locations on a restored copy. Record baseline counts, timestamps, status totals and missing references.
-- [ ] Define the shared registry and a versioned customer schema using the [database blueprint](TENANCY.md#database-blueprint). Start with organization, accounts, grants, history and lifecycle records. Design stable references for shifts, attendance, requests and evidence before building screens.
-- [ ] Prove that the existing Prisma PostgreSQL adapter can address separate A/B/C schemas with one customer model, restricted database roles and bounded connections. Test generated queries, raw SQL, jobs and migrations under concurrent requests. Compare operational cost before fixing the layout.
-- [ ] Implement the first repeatable provisioning, migration and recovery scripts. Exercise an interrupted upgrade on B while A and C continue working.
-- [ ] Define [NEXUS-style history](TENANCY.md#record-history), durable outbox records and unique event IDs for Phase 2. Save the audit event and pending work with the first audited write. Keep the action log separate from employee attendance history. Build a repeatable dry run for legacy import.
+**Development rehearsal complete on 24 December 2026. Phase 2 can start.** The [A/B/C isolation checks](docs/PHASE-1-DATABASE.md) passed again on migration version 4. The [masked import, local photo checks and scale report](docs/PHASE-1-REHEARSAL.md) records a production cutover blocker. None of the 994 current photo references matched the 14 locally available paths. The remote files remain unverified.
+
+- [x] Inventory the GeoPunch working tree, compare the configured database with Prisma and SQL, and restore a masked snapshot. Record baseline counts, timestamps, status totals, missing references and the two absent indexes.
+- [x] Define the shared registry and a versioned customer schema using the [database blueprint](TENANCY.md#database-blueprint). Start with organization, accounts, grants, history and lifecycle records. Design stable references for shifts, attendance, requests and evidence before building screens.
+- [x] Prove that the existing Prisma PostgreSQL adapter can address separate A/B/C schemas with one customer model, restricted database roles and bounded connections. Test generated queries, raw SQL, jobs and migrations under concurrent requests.
+- [x] Compare provisioning, table growth, connection reuse, audited writes, history and migration replay at 10, 100 and 200 synthetic companies. Test a sample backup and resolve the concurrent database grant conflict.
+- [x] Implement repeatable local provisioning, migration and recovery checks. Exercise an interrupted schema change on B while A and C continue working.
+- [x] Define [NEXUS-style history](TENANCY.md#record-history), durable outbox records and unique event IDs for Phase 2. Save the audit event and pending work with the first audited employee write. Keep the action log separate from employee attendance history.
+- [x] Run a repeatable read-only migration rehearsal for 19 employees and 994 punches across two internal companies. Compare 55 daily totals. Verify all 53 available file copies across both stores, test authenticated retrieval for 14 paths and record unresolved database references.
 
 **Exit test.** Provision three fixture tenants from the scripts with the same employee number. Change one employee in A. Only A's record and history change. Prove that a failed write leaves neither a partial record nor orphan history. Restore B independently and compare its counts and evidence links.
 
 ## Phase 2 · Folder structure, shared services and automation server
+
+**In progress.** The [web and automation guide](docs/PHASE-2.md) covers the working admin example, local accounts, verification and limits. The initial module uses company-scoped admin access. Registration belongs to Phase 3, and individual permissions, company/department scope and approval assignments belong to Phase 4.
 
 **Deliver three applications.** Adapt the GeoPunch web and Expo projects by feature. Build the automation server as an independent Node.js service. The [complete folder structure](docs/FOLDER-STRUCTURE.md) maps each existing project to its destination and defines shared package ownership.
 
@@ -63,18 +69,20 @@ AloHris/
 
 ### Web, mobile and shared packages
 
-- [ ] Establish TypeScript aliases, lint, tests and CI. Address the [existing web lint failures](GEOPUNCH.md#verification-baseline). Retain Expo Router and the native camera module. Use React Native controls for Android and Tailwind for the web.
-- [ ] Set up the NEXUS list, `new`, `edit/[id]` and `config/` convention. Share form schemas, table columns and field definitions. Use React Hook Form and Zod for web forms.
-- [ ] Use shared tenant-aware database operations behind tRPC and REST. Resolve identity and permissions on the server. Keep API types, job contracts and database clients in their respective packages.
-- [ ] Use TanStack Query for remote data and Zustand for UI state. Partition caches by tenant and user. Keep durable attendance drafts in a separate local store.
+- [x] Establish web TypeScript aliases, Tailwind, lint, tests and a GitHub Actions workflow. Build independent shared packages and the worker.
+- [x] Use the NEXUS list, `new`, `edit/[id]` and `config/` convention for Employees. Share form schemas, table columns and field definitions. Use React Hook Form and Zod with Atomic Design components.
+- [x] Share tenant-aware database operations between tRPC and REST. Validate active admin sessions and read-only restrictions server-side. Keep API types, job contracts and database clients in separate packages.
+- [x] Use TanStack Query for remote data and Zustand for navigation. Partition web caches by tenant, generation and user.
+- [ ] Address the [existing GeoPunch lint failures](GEOPUNCH.md#verification-baseline) as legacy features move across. Test migrated endpoints against installed clients.
+- [ ] Set up React Native with Expo Router, native camera support, shared API types and separate storage for durable attendance drafts.
 
 ### Automation server
 
-- [ ] Configure Redis, BullMQ, PostgreSQL and separate Docker services for web and automation. Add independent start, stop, health and test commands. Keep the worker independently deployable.
-- [ ] Implement the [transactional outbox and dispatcher](alohris-automation/README.md#request-and-job-flow). Commit the business change, audit event and pending jobs together. Respond after PostgreSQL commits. Run background work outside the request.
-- [ ] Deliver the history worker, a test notification and a scheduled sample report. Pass tenant-aware, versioned references through the queue. Record job progress and expose status through the web API.
-- [ ] Add bounded retries, duplicate protection, failed-job inspection, safe replay, graceful shutdown and monitoring. Limit concurrent database use by job type and tenant.
-- [ ] Measure baseline and loaded API response times, queue wait and job completion time. Run a large export while another tenant saves a record. Verify the save completes independently.
+- [x] Configure Redis, BullMQ, PostgreSQL and separate Docker services for web and automation. Add independent start, stop, health and test commands.
+- [x] Implement the [transactional outbox and dispatcher](alohris-automation/README.md#request-and-job-flow). Commit employee changes, audit events and pending jobs together. Run background work after PostgreSQL commits.
+- [x] Deliver employee history, an in-app test notification and a scheduled daily sample CSV. Pass tenant-aware, versioned references through the queue and expose status through the web API.
+- [x] Add bounded retries, duplicate protection, failed-job inspection, authorized replay, graceful shutdown and health metrics. Limit concurrent database use by job type and tenant.
+- [x] Measure baseline and loaded API response times, queue wait and completion times. Save a B record while an A synthetic CSV export runs in the automation container.
 
 **Exit test.** Exercise the same profile update through tRPC and REST. Stop Redis, commit an update and confirm its audit event is durable. Restore Redis, restart the worker and replay the event. Verify a single detailed history entry for the change. Run the sample report twice for the same tenant and period and confirm one output. Validate tenant isolation, cache clearing on account switch and the existing GeoPunch compatibility suite.
 
@@ -125,6 +133,11 @@ AloHris/
 **Exit test.** An employee submits leave from Android. The assigned reviewer sees it on web and Android, decides once, and the employee receives the correct notice and balance. A different customer with the same employee ID sees nothing.
 
 ## Phase 8 · Migration, pilot and SaaS launch
+
+**Cutover blocked pending evidence reconciliation.** [Phase 1 findings](docs/PHASE-1-REHEARSAL.md#photo-checks) cover the local collection only.
+
+- [ ] Obtain a protected, matching snapshot of both GeoPunch upload volumes and the full database. Reconcile every current reference, investigate the 994 paths unavailable locally and the three PNG files named as JPG, and check authenticated retrieval against actual records before switching storage. Keep unmatched files intact.
+- [ ] Rehearse original IDs, exact contact and note content, credential preservation and device workflows over a protected connection. Confirm the operating-company mapping, time-zone interpretation, assignment dates and geofence settings.
 
 - [ ] Map each legacy organization to an approved tenant. Rehearse the import on a copy. Compare employees, active accounts, devices, raw punches, statuses, timestamps, files and report totals. Investigate every mismatch. Preserve unpaired punches as historical evidence.
 - [ ] Pilot an existing GeoPunch customer and a new registration. Test independent upgrades, backups, single-customer restore, expiring exports, deletion, queued work and rollback. Measure connection use and migration duration at the expected tenant count.

@@ -1,0 +1,406 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../../src/generated/tenant"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Each schema holds exactly one identity. There are no cross-schema foreign keys.
+model Workspace {
+  id         String       @id @db.Uuid
+  generation Int          @default(1)
+  singleton  Boolean      @unique @default(true)
+  timeZone   String       @default("UTC") @map("time_zone")
+  sessions   Session[]
+  events     AuditEvent[]
+  files      Evidence[]
+
+  @@map("workspace")
+}
+
+model User {
+  id           String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  login        String               @unique @db.VarChar(100)
+  passwordHash String?              @map("password_hash")
+  active       Boolean              @default(true) @map("is_active")
+  admin        Boolean              @default(false) @map("is_admin")
+  readOnly     Boolean              @default(false) @map("is_read_only")
+  employeeId   String?              @unique @map("employee_id") @db.Uuid
+  employee     Employee?            @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  sessions     Session[]
+  devices      TrustedDevice[]
+  permissions  UserPermission[]
+  scopes       UserDataScope[]
+  assignments  ApprovalAssignment[] @relation("Approver")
+  changes      ApprovalAssignment[] @relation("AssignedBy")
+  auditEvents  AuditEvent[]
+  attendance   AttendanceEvent[]
+  requests     ApprovalRequest[]
+
+  @@map("users")
+}
+
+model Employee {
+  id          String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  employeeNo  String                 @unique @map("employee_no") @db.VarChar(50)
+  phone       String?                @db.VarChar(20)
+  email       String?                @db.VarChar(100)
+  name        String                 @db.VarChar(160)
+  revision    Int                    @default(1)
+  user        User?
+  assignments EmploymentAssignment[]
+  attendance  AttendanceEvent[]
+  shifts      ShiftAssignment[]
+
+  @@map("employees")
+}
+
+model Session {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId   String    @map("tenant_id") @db.Uuid
+  generation Int
+  userId     String    @map("user_id") @db.Uuid
+  tokenHash  String    @unique @map("token_hash")
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(6)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  tenant     Workspace @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model TrustedDevice {
+  id             String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String @map("user_id") @db.Uuid
+  credentialHash String @map("credential_hash")
+  legacyMetadata Json?  @map("legacy_metadata")
+  status         String @default("pending")
+  user           User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, credentialHash])
+  @@map("trusted_devices")
+}
+
+model Company {
+  id          String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String
+  departments CompanyDepartment[]
+  offices     Office[]
+
+  @@map("companies")
+}
+
+model Department {
+  id        String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String
+  companies CompanyDepartment[]
+
+  @@map("departments")
+}
+
+model CompanyDepartment {
+  companyId    String                 @map("company_id") @db.Uuid
+  departmentId String                 @map("department_id") @db.Uuid
+  company      Company                @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  department   Department             @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  scopes       UserDataScope[]
+  assignments  EmploymentAssignment[]
+  requests     ApprovalRequest[]
+
+  @@id([companyId, departmentId])
+  @@map("company_departments")
+}
+
+model Designation {
+  id          String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title       String
+  assignments EmploymentAssignment[]
+
+  @@map("designations")
+}
+
+model Office {
+  id        String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId String           @map("company_id") @db.Uuid
+  name      String
+  timeZone  String           @map("time_zone")
+  company   Company          @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  locations OfficeLocation[]
+
+  @@map("offices")
+}
+
+model OfficeLocation {
+  id           String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  officeId     String            @map("office_id") @db.Uuid
+  latitude     Float
+  longitude    Float
+  radiusMeters Int?              @map("radius_meters")
+  address      String?
+  events       AttendanceEvent[]
+  office       Office            @relation(fields: [officeId], references: [id], onDelete: Restrict)
+
+  @@map("office_locations")
+}
+
+model EmploymentAssignment {
+  id            String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  employeeId    String            @map("employee_id") @db.Uuid
+  companyId     String            @map("company_id") @db.Uuid
+  departmentId  String            @map("department_id") @db.Uuid
+  designationId String?           @map("designation_id") @db.Uuid
+  startsOn      DateTime          @map("starts_on") @db.Date
+  endsOn        DateTime?         @map("ends_on") @db.Date
+  employee      Employee          @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  unit          CompanyDepartment @relation(fields: [companyId, departmentId], references: [companyId, departmentId], onDelete: Restrict)
+  designation   Designation?      @relation(fields: [designationId], references: [id], onDelete: Restrict)
+
+  @@index([employeeId, startsOn])
+  @@map("employment_assignments")
+}
+
+model Module {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key         String           @unique
+  permissions UserPermission[]
+
+  @@map("modules")
+}
+
+model UserPermission {
+  id        String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String  @map("user_id") @db.Uuid
+  moduleId  String  @map("module_id") @db.Uuid
+  canView   Boolean @default(false) @map("can_view")
+  canCreate Boolean @default(false) @map("can_create")
+  canUpdate Boolean @default(false) @map("can_update")
+  canDelete Boolean @default(false) @map("can_delete")
+  canExport Boolean @default(false) @map("can_export")
+  canTrace  Boolean @default(false) @map("can_trace")
+  user      User    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  module    Module  @relation(fields: [moduleId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, moduleId])
+  @@map("user_permissions")
+}
+
+model UserDataScope {
+  userId       String            @map("user_id") @db.Uuid
+  companyId    String            @map("company_id") @db.Uuid
+  departmentId String            @map("department_id") @db.Uuid
+  user         User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  unit         CompanyDepartment @relation(fields: [companyId, departmentId], references: [companyId, departmentId], onDelete: Restrict)
+
+  @@id([userId, companyId, departmentId])
+  @@map("user_data_scopes")
+}
+
+model ApprovalAssignment {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  requestType String   @map("request_type")
+  approverId  String   @map("approver_id") @db.Uuid
+  active      Boolean  @default(true)
+  changedBy   String   @map("changed_by") @db.Uuid
+  changedAt   DateTime @default(now()) @map("changed_at") @db.Timestamptz(6)
+  approver    User     @relation("Approver", fields: [approverId], references: [id], onDelete: Restrict)
+  actor       User     @relation("AssignedBy", fields: [changedBy], references: [id], onDelete: Restrict)
+
+  @@unique([requestType, approverId])
+  @@map("approval_assignments")
+}
+
+model ApprovalRequest {
+  id           String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  requestType  String            @map("request_type")
+  requesterId  String            @map("requester_id") @db.Uuid
+  companyId    String            @map("company_id") @db.Uuid
+  departmentId String            @map("department_id") @db.Uuid
+  status       String            @default("pending")
+  attendanceId String?           @map("attendance_id") @db.Uuid
+  attendance   AttendanceEvent?  @relation(fields: [attendanceId], references: [id], onDelete: Restrict)
+  requester    User              @relation(fields: [requesterId], references: [id], onDelete: Restrict)
+  unit         CompanyDepartment @relation(fields: [companyId, departmentId], references: [companyId, departmentId], onDelete: Restrict)
+
+  @@map("approval_requests")
+}
+
+model ShiftAssignment {
+  id         String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  employeeId String            @map("employee_id") @db.Uuid
+  startsAt   DateTime          @map("starts_at") @db.Timestamptz(6)
+  endsAt     DateTime          @map("ends_at") @db.Timestamptz(6)
+  employee   Employee          @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  events     AttendanceEvent[]
+
+  @@unique([employeeId, id])
+  @@map("shift_assignments")
+}
+
+model AttendanceEvent {
+  id                String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  employeeId        String            @map("employee_id") @db.Uuid
+  submittedBy       String            @map("submitted_by") @db.Uuid
+  clientEventId     String            @map("client_event_id") @db.Uuid
+  shiftId           String?           @map("shift_id") @db.Uuid
+  occurredAt        DateTime          @map("occurred_at") @db.Timestamptz(6)
+  legacySubmittedAt DateTime?         @map("legacy_submitted_at") @db.Timestamp(6)
+  legacyStatus      Int?              @map("legacy_status")
+  notes             String?
+  address           String?
+  latitude          Float?
+  longitude         Float?
+  distance          Float?
+  locationId        String?           @map("location_id") @db.Uuid
+  location          OfficeLocation?   @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  kind              String
+  user              User              @relation(fields: [submittedBy], references: [id], onDelete: Restrict)
+  employee          Employee          @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  shift             ShiftAssignment?  @relation(fields: [employeeId, shiftId], references: [employeeId, id], onDelete: Restrict)
+  files             Evidence[]
+  requests          ApprovalRequest[]
+
+  @@unique([submittedBy, clientEventId])
+  @@index([employeeId, occurredAt])
+  @@map("attendance_events")
+}
+
+model Evidence {
+  id                  String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId            String          @map("tenant_id") @db.Uuid
+  attendanceId        String          @map("attendance_id") @db.Uuid
+  storageKey          String?         @unique @map("storage_key")
+  sourceReferenceHash String?         @map("source_reference_hash") @db.Char(64)
+  verificationState   String          @default("pending") @map("verification_state")
+  tenant              Workspace       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  attendance          AttendanceEvent @relation(fields: [attendanceId], references: [id], onDelete: Restrict)
+
+  @@map("evidence")
+}
+
+enum AuditAction {
+  ADDED
+  UPDATE
+  DELETE
+  RESTORE
+}
+
+model AuditEvent {
+  id                         String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId                   String                      @map("tenant_id") @db.Uuid
+  generation                 Int
+  entity                     String
+  recordId                   String                      @map("record_id") @db.Uuid
+  revision                   Int
+  action                     AuditAction
+  actorId                    String                      @map("actor_id") @db.Uuid
+  requestId                  String                      @map("request_id") @db.Uuid
+  occurredAt                 DateTime                    @default(now()) @map("occurred_at") @db.Timestamptz(6)
+  scope                      Json?
+  before                     Json?
+  after                      Json?
+  tenant                     Workspace                   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  actor                      User                        @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  outbox                     OutboxEvent[]
+  employeesHistory           EmployeesHistory?
+  usersHistory               UsersHistory?
+  userPermissionsHistory     UserPermissionsHistory?
+  approvalAssignmentsHistory ApprovalAssignmentsHistory?
+
+  @@unique([tenantId, generation, id])
+  @@unique([entity, recordId, revision])
+  @@unique([actorId, requestId, entity, recordId])
+  @@map("audit_events")
+}
+
+// Narrow projections refer to the captured snapshot. No credentials are copied.
+model EmployeesHistory {
+  eventId  String     @id @map("event_id") @db.Uuid
+  recordId String     @map("record_id") @db.Uuid
+  revision Int
+  event    AuditEvent @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  @@unique([recordId, revision])
+  @@map("employees_history")
+}
+
+model UsersHistory {
+  eventId  String     @id @map("event_id") @db.Uuid
+  recordId String     @map("record_id") @db.Uuid
+  revision Int
+  event    AuditEvent @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  @@unique([recordId, revision])
+  @@map("users_history")
+}
+
+model UserPermissionsHistory {
+  eventId  String     @id @map("event_id") @db.Uuid
+  recordId String     @map("record_id") @db.Uuid
+  revision Int
+  event    AuditEvent @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  @@unique([recordId, revision])
+  @@map("user_permissions_history")
+}
+
+model ApprovalAssignmentsHistory {
+  eventId  String     @id @map("event_id") @db.Uuid
+  recordId String     @map("record_id") @db.Uuid
+  revision Int
+  event    AuditEvent @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  @@unique([recordId, revision])
+  @@map("approval_assignments_history")
+}
+
+// Shared shape, physically separate in the platform and each tenant schema.
+model OutboxEvent {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId       String           @map("tenant_id") @db.Uuid
+  generation     Int
+  eventId        String           @map("event_id") @db.Uuid
+  kind           String
+  payloadVersion Int              @default(1) @map("payload_version")
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  publishedAt    DateTime?        @map("published_at") @db.Timestamptz(6)
+  runKey         String?         @unique @map("run_key")
+  failedAt       DateTime?       @map("failed_at") @db.Timestamptz(6)
+  replay         Int             @default(0)
+  jobs           JobRun[]
+  processed      ProcessedEvent[]
+  event          AuditEvent       @relation(fields: [tenantId, generation, eventId], references: [tenantId, generation, id], onDelete: Restrict)
+
+  @@unique([tenantId, eventId, kind])
+  @@index([publishedAt, createdAt])
+  @@map("outbox_events")
+}
+
+model JobRun {
+  id        String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  outboxId  String      @map("outbox_id") @db.Uuid
+  attempt   Int
+  state     String
+  errorCode String? @map("error_code")
+  startedAt DateTime    @default(now()) @map("started_at") @db.Timestamptz(6)
+  endedAt   DateTime?   @map("ended_at") @db.Timestamptz(6)
+  outbox    OutboxEvent @relation(fields: [outboxId], references: [id], onDelete: Restrict)
+
+  @@unique([outboxId, attempt])
+  @@map("job_runs")
+}
+
+model ProcessedEvent {
+  outboxId    String      @map("outbox_id") @db.Uuid
+  consumer    String
+  output      Json?
+  processedAt DateTime    @default(now()) @map("processed_at") @db.Timestamptz(6)
+  outbox      OutboxEvent @relation(fields: [outboxId], references: [id], onDelete: Restrict)
+
+  @@id([outboxId, consumer])
+  @@map("processed_events")
+}

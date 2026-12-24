@@ -1,0 +1,46 @@
+{
+  "name": "alohris-web",
+  "type": "module",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests --max-warnings 0",
+    "test": "tsx --test tests/*.test.ts",
+    "test:browser": "node scripts/browser.mjs",
+    "healthcheck": "node scripts/health.mjs"
+  },
+  "dependencies": {
+    "@alohris/database": "file:../packages/database",
+    "@alohris/job-contracts": "file:../packages/job-contracts",
+    "@alohris/shared-types": "file:../packages/shared-types",
+    "@fontsource-variable/plus-jakarta-sans": "^5.2.0",
+    "@hookform/resolvers": "^5.2.0",
+    "@tanstack/react-query": "^5.100.5",
+    "@trpc/client": "^11.10.0",
+    "@trpc/react-query": "^11.10.0",
+    "@trpc/server": "^11.10.0",
+    "next": "^16.2.4",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "react-hook-form": "^7.73.0",
+    "lucide-react": "^0.577.0",
+    "zod": "^4.3.6",
+    "zustand": "^5.0.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.16.0",
+    "typescript": "^5.9.3",
+    "tsx": "^4.20.0",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "^16.2.4",
+    "@tailwindcss/postcss": "^4.2.0",
+    "tailwindcss": "^4.2.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@playwright/test": "^1.56.0"
+  }
+}

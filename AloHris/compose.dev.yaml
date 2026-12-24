@@ -3,7 +3,7 @@ name: alohris-dev
 services:
   postgres:
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+      - "127.0.0.1:${ALOHRIS_DB_PORT:-5434}:5432"
 
   web:
     extends:
@@ -15,7 +15,7 @@ services:
     environment:
       AUTH_COOKIE_SECURE: "false"
     ports: !override
-      - "${DEV_BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-3100}:3000"
+      - "${DEV_BIND_ADDRESS:-127.0.0.1}:${ALOHRIS_WEB_PORT:-3200}:3000"
     develop:
       watch:
         - action: rebuild

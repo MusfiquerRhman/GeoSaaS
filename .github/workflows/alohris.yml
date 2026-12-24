@@ -1,0 +1,43 @@
+name: AloHris
+on:
+  push:
+    paths: ["AloHris/**", ".github/workflows/alohris.yml"]
+  pull_request:
+    paths: ["AloHris/**", ".github/workflows/alohris.yml"]
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: AloHris
+jobs:
+  web-and-automation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: AloHris/**/package-lock.json
+      - run: node infra/docker/check.mjs
+      - run: node infra/docker/phase2.mjs install
+      - run: node infra/docker/phase2.mjs check
+      - name: Prepare isolated fixture database
+        run: |
+          node infra/docker/setup.mjs
+          cd packages/database
+          npm run db:up
+          npm run db:setup
+          npm run db:access
+          npm run db:diff
+          npm test
+      - name: Verify web and worker delivery
+        run: |
+          docker compose -p alohris-dev -f compose.yaml -f compose.dev.yaml up -d --build --wait --wait-timeout 150 web automation
+          npm --prefix packages/database run test:phase2
+      - name: Test sign-in and workspace switching
+        run: |
+          cd alohris-web
+          npx playwright install --with-deps chromium
+          npm run test:browser -- --edit-fixture

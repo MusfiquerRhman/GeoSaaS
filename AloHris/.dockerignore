@@ -15,6 +15,7 @@
 !.docker-src/web/**
 !.docker-src/mobile/
 !.docker-src/mobile/**
+**/next-env.d.ts
 
 **/.git
 **/.env*
@@ -35,6 +36,10 @@
 **/data
 **/public/uploads
 **/app/generated/prisma
+packages/database/src/generated
+packages/database/scripts
+packages/database/tests
+alohris-web/scripts/browser.mjs
 **/local.properties
 **/credentials.json
 **/google-services.json

@@ -8,6 +8,10 @@ WORKDIR /workspace/alohris-web
 FROM base AS dependencies
 ARG APP_SOURCE=alohris-web
 COPY packages/ /workspace/packages/
+RUN --mount=type=cache,target=/root/.npm if [ "$APP_SOURCE" = "alohris-web" ]; then \
+    for p in shared-types job-contracts database; do \
+      (cd /workspace/packages/$p && npm ci --no-audit --no-fund && npm run build) || exit 1; \
+    done; fi
 COPY ${APP_SOURCE}/package.json ${APP_SOURCE}/package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 
@@ -16,6 +20,8 @@ COPY ${APP_SOURCE}/ ./
 RUN mkdir -p public data/attendance-uploads .next && chown node:node . data data/attendance-uploads .next
 
 FROM source AS development
+RUN if [ -f tsconfig.json ]; then chown node:node tsconfig.json; fi
+RUN chown -R node:node /workspace/alohris-web/src || test ! -d /workspace/alohris-web/src
 # The original GeoPunch project generates its client inside app/generated.
 RUN if [ -f prisma/schema.prisma ]; then ./node_modules/.bin/prisma generate; fi
 ENV NODE_ENV=development

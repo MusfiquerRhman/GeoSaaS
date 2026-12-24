@@ -2,7 +2,7 @@
 
 [Development plan](../DEVELOPMENT-PLAN.md) · [Automation server](../alohris-automation/README.md) · [NEXUS conventions](../NEXUS.md)
 
-The project folder contains the destination directories for three applications and their shared packages. The directories reserve locations for implementation. The existing GeoPunch projects remain the source for web and mobile functionality. The documentation and original `design/` assets stay at the project root.
+The [Phase 2 setup](PHASE-2.md) runs the web app, automation service and all three shared packages. The tree below includes planned mobile and later HR modules. The existing GeoPunch projects remain the compatibility reference. The documentation and original `design/` assets stay at the project root.
 
 ## Directory tree
 
@@ -18,12 +18,14 @@ AloHris/
 │   ├── Dockerfile
 │   ├── src/
 │   │   ├── app/
-│   │   │   ├── (public)/
-│   │   │   ├── (authed)/
+│   │   │   ├── (public)/login/
+│   │   │   ├── (authed)/admin/
+│   │   │   │   ├── employees/    page.tsx, new/, edit/[id]/ and config/
+│   │   │   │   └── activity/
 │   │   │   └── api/
 │   │   │       ├── trpc/
 │   │   │       ├── v1/
-│   │   │       └── geo_punch/
+│   │   │       └── health/
 │   │   ├── components/
 │   │   │   ├── atoms/
 │   │   │   ├── molecules/
@@ -89,10 +91,13 @@ AloHris/
 │   └── tests/
 ├── packages/
 │   ├── database/
+│   │   ├── prisma.config.ts
 │   │   ├── prisma/
 │   │   │   ├── platform/
 │   │   │   └── tenant/
-│   │   └── src/
+│   │   ├── scripts/
+│   │   ├── src/
+│   │   └── tests/
 │   ├── job-contracts/
 │   │   └── src/
 │   └── shared-types/
@@ -100,6 +105,7 @@ AloHris/
 ├── infra/
 │   ├── docker/
 │   │   ├── setup.mjs
+│   │   ├── phase2.mjs
 │   │   ├── check.mjs
 │   │   ├── postgres/
 │   │   ├── probe/
@@ -113,12 +119,12 @@ AloHris/
 
 | Directory | Responsibility |
 | --- | --- |
-| `alohris-web/src/app/` | Next.js public registration, authenticated dashboard, tRPC, versioned REST and the existing GeoPunch routes. Preserve every legacy route path, including mobile login. |
+| `alohris-web/src/app/` | Company sign-in, authenticated dashboard, tRPC, versioned REST and health. Registration follows in Phase 3. GeoPunch routes remain on the legacy service through compatibility testing. |
 | `alohris-web/src/server/` | Authenticate requests, resolve tenants and enforce permissions. Organize routers in `api/routers/<area>/` with `api/trpc.ts`, `api/index.ts` and `api/root.ts`. Put transactional business operations in `services/` and outbox producers in `queues/`. |
 | `alohris-web/src/components/` | Follow Atomic Design. Use a component export index. Keep page-specific columns, form schemas, field definitions and hooks in the feature's `config/` folder with sibling `new/` and `edit/[id]/` routes. |
 | `alohris-mobile/` | Expo Router, native Atomic Design components, TypeScript REST client, evidence capture, offline sync and native modules. Keep the on-device queue separate from server Redis. |
 | `alohris-automation/src/` | TypeScript and Node.js startup, outbox dispatcher, BullMQ workers and schedulers. Expose job status through the web API. See the [worker rollout](../alohris-automation/README.md#worker-rollout). |
-| `packages/database/` | Single source for platform and tenant Prisma models, migrations, seeds, transaction helpers and tenant-aware database access. Web and automation use the same schema versions with different privileges. |
+| `packages/database/` | [Platform and tenant Prisma models](../packages/database/README.md), migrations, fixtures, integration tests and tenant-aware database access. Web and automation use the same schema versions with different privileges. |
 | `packages/job-contracts/` | Versioned job names, payload validation and result types shared between the web server and automation process. |
 | `packages/shared-types/` | Public data transfer types, action names and status enums that can be shared with mobile. Keep database clients, Redis credentials and server implementation out of the mobile bundle. |
 | `infra/` | [Docker helpers](DOCKER.md), first-boot SQL, a development-only BullMQ test, dashboards and alerts. Runtime secrets stay outside version control. |
